@@ -24,6 +24,8 @@ jobs:
         run: ruff check .
       - name: Data quality
         run: python -m pytest -q tests/test_data_validation.py
+      - name: Lab 2 data contract
+        run: python -m pytest -q tests/test_lab2_contract.py
       - name: Preprocessing
         run: python -m pytest -q tests/test_preprocessing.py
       - name: API tests

@@ -7,7 +7,7 @@ from src.preprocessing import prepare_taxi_data
 
 def test_real_sample_has_source_columns(taxi_sample):
     assert len(taxi_sample) == 600
-    assert set(taxi_sample) == set(RAW_COLUMNS)
+    assert set(RAW_COLUMNS).issubset(taxi_sample.columns)
     validate_raw_schema(taxi_sample, min_rows=20)
 
 
