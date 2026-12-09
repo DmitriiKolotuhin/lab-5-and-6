@@ -75,7 +75,8 @@ def train(source: Path, destination: Path) -> dict:
     destination.mkdir(parents=True, exist_ok=True)
     joblib.dump(classifier, destination / "model_classification.joblib", compress=3)
     joblib.dump(regressor, destination / "model_regression.joblib", compress=3)
-    (destination / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
+    metrics_file = destination / "metrics.json"
+    metrics_file.write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
     return metrics
 
 

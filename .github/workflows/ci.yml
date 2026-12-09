@@ -1,4 +1,4 @@
-name: Train taxi models
+name: Lab demonstration screenshots
 
 on:
   push:
@@ -8,51 +8,63 @@ permissions:
   contents: read
 
 jobs:
-  train:
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
+  screenshots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
-      - run: python -m pip install -r requirements.txt
-      - name: Fetch and verify original training rows
+      - name: Start the inference container
         run: |
-          curl --fail --location --retry 2 --max-time 300 --output "$RUNNER_TEMP/taxi-source" \
-            https://www.kaggle.com/api/v1/datasets/download/elemento/nyc-yellow-taxi-trip-data/yellow_tripdata_2015-01.csv
+          docker build --tag nyc-taxi-inference:evidence .
+          docker run --detach --name taxi-evidence --publish 127.0.0.1:8000:8000 nyc-taxi-inference:evidence
+          curl --silent --show-error --fail --retry 8 --retry-delay 2 \
+            --retry-all-errors --max-time 5 http://127.0.0.1:8000/health
+      - name: Capture the verified pages
+        run: |
+          python -m pip install selenium==4.33.0
+          mkdir screenshots
           python - <<'PY'
-          import hashlib
           import os
-          import zipfile
-          from io import TextIOWrapper
-          from itertools import islice
           from pathlib import Path
 
-          source = Path(os.environ["RUNNER_TEMP"]) / "taxi-source"
-          destination = source.with_suffix(".csv")
-          expected = "bfc400d890ed4a1d4299314d34eabd9f2c6cad6d31e982b5be3ecfa7d47484cd"
+          from selenium import webdriver
+          from selenium.webdriver.chrome.service import Service
+          from selenium.webdriver.common.by import By
+          from selenium.webdriver.support.ui import WebDriverWait
 
-          def verify_and_extract(lines):
-              content = "".join(islice(lines, 200001)).encode()
-              digest = hashlib.sha256(content).hexdigest()
-              print(f"Training prefix SHA-256: {digest}")
-              if digest != expected:
-                  raise ValueError("CSV prefix differs from the original dataset")
-              destination.write_bytes(content)
-
-          if zipfile.is_zipfile(source):
-              with zipfile.ZipFile(source) as archive:
-                  member = next(p for p in archive.namelist() if p.endswith("yellow_tripdata_2015-01.csv"))
-                  with TextIOWrapper(archive.open(member), encoding="utf-8-sig") as lines:
-                      verify_and_extract(lines)
-          else:
-              with source.open(encoding="utf-8-sig") as lines:
-                  verify_and_extract(lines)
+          options = webdriver.ChromeOptions()
+          for argument in ("--headless", "--no-sandbox", "--disable-dev-shm-usage", "--window-size=1280,920"):
+              options.add_argument(argument)
+          driver_path = str(Path(os.environ["CHROMEWEBDRIVER"]) / "chromedriver")
+          actions = "https://github.com/DmitriiKolotuhin/lab-5-and-6/actions/runs/"
+          pages = [
+              ("LR5-GitHub-Actions", actions + "48371545873", ("Taxi CI", "Success")),
+              ("LR6-GitHub-Actions", actions + "48372946127", ("Taxi CI", "Success")),
+              ("LR6-Swagger-UI", "http://127.0.0.1:8000/docs", ("NYC Yellow Taxi Inference", "/predict", "POST")),
+          ]
+          with webdriver.Chrome(service=Service(driver_path), options=options) as browser:
+              for name, url, expected in pages:
+                  browser.get(url)
+                  WebDriverWait(browser, 20).until(
+                      lambda current: all(
+                          value in current.find_element(By.TAG_NAME, "body").text
+                          for value in expected
+                      )
+                  )
+                  print(name, browser.title)
+                  browser.save_screenshot(f"screenshots/{name}.png")
           PY
-      - name: Train both baseline pipelines
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lab-Screenshots
+          path: screenshots/
+      - name: Save preview bytes
         run: |
-          python -m src.train "$RUNNER_TEMP/taxi-source.csv"
-          for file in models/*.joblib models/metrics.json; do
-            printf '%s %s\n' "$(basename "$file")" "$(base64 -w0 "$file")"
-          done
+          zip -q -j Lab-Screenshots.zip screenshots/*.png
+          base64 -w 2048 Lab-Screenshots.zip | sed 's/^/SCREENSHOT_ZIP /'
+          sha256sum Lab-Screenshots.zip
+      - if: always()
+        run: docker rm -f taxi-evidence || true

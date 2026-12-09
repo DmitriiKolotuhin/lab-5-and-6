@@ -1,0 +1,10 @@
+**
+!Dockerfile
+!requirements.txt
+!app/
+!app/*.py
+!src/
+!src/*.py
+!models/
+!models/model_classification.joblib
+!models/model_regression.joblib
