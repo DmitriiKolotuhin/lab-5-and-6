@@ -59,3 +59,8 @@ docker run --rm -p 127.0.0.1:8000:8000 nyc-taxi-inference
 �६� ��।����� ��� ���⭮� �६� ���-��ઠ. ���� ���⠢騪� � ���, � ⠪�� ���न���� ����᪠�� `null`. ���ਬ��, `"trip_distance": "invalid"` ����� HTTP 422.
 
 �� ����饭��� ���⥩��� ������� `python tests/smoke_api.py` �஢���� API, ���㬥����, ���४�� �ண��� � �訡�� ������樨.
+
+## Результаты CI
+
+- [ЛР №5 — Ruff и 22 теста](https://github.com/DmitriiKolotuhin/lab-5-and-6/actions/runs/48371545873)
+- [ЛР №6 — Ruff, 43 теста и проверка Docker-контейнера](https://github.com/DmitriiKolotuhin/lab-5-and-6/actions/runs/48372946127)
