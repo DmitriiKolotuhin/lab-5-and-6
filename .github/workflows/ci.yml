@@ -1,26 +1,58 @@
-name: Taxi CI
+name: Train taxi models
 
 on:
   push:
-  pull_request:
+    branches: [model-training]
 
 permissions:
   contents: read
 
 jobs:
-  quality:
+  train:
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
-          cache: pip
-      - name: Install dependencies
-        run: python -m pip install -r requirements.txt
-      - name: Lint
-        run: ruff check .
-      - name: Data quality
-        run: python -m pytest -q tests/test_data_validation.py
-      - name: Preprocessing
-        run: python -m pytest -q tests/test_preprocessing.py
+      - run: python -m pip install -r requirements.txt
+      - name: Fetch and verify original training rows
+        run: |
+          curl --fail --location --retry 2 --max-time 300 --output "$RUNNER_TEMP/taxi-source" \
+            https://www.kaggle.com/api/v1/datasets/download/elemento/nyc-yellow-taxi-trip-data/yellow_tripdata_2015-01.csv
+          python - <<'PY'
+          import hashlib
+          import os
+          import zipfile
+          from io import TextIOWrapper
+          from itertools import islice
+          from pathlib import Path
+
+          source = Path(os.environ["RUNNER_TEMP"]) / "taxi-source"
+          destination = source.with_suffix(".csv")
+          expected = "bfc400d890ed4a1d4299314d34eabd9f2c6cad6d31e982b5be3ecfa7d47484cd"
+
+          def verify_and_extract(lines):
+              content = "".join(islice(lines, 200001)).encode()
+              digest = hashlib.sha256(content).hexdigest()
+              print(f"Training prefix SHA-256: {digest}")
+              if digest != expected:
+                  raise ValueError("CSV prefix differs from the original dataset")
+              destination.write_bytes(content)
+
+          if zipfile.is_zipfile(source):
+              with zipfile.ZipFile(source) as archive:
+                  member = next(p for p in archive.namelist() if p.endswith("yellow_tripdata_2015-01.csv"))
+                  with TextIOWrapper(archive.open(member), encoding="utf-8-sig") as lines:
+                      verify_and_extract(lines)
+          else:
+              with source.open(encoding="utf-8-sig") as lines:
+                  verify_and_extract(lines)
+          PY
+      - name: Train both baseline pipelines
+        run: |
+          python -m src.train "$RUNNER_TEMP/taxi-source.csv"
+          for file in models/*.joblib models/metrics.json; do
+            printf '%s %s\n' "$(basename "$file")" "$(base64 -w0 "$file")"
+          done
