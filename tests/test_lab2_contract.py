@@ -63,7 +63,9 @@ def test_contract_detects_anomalies(valid_trip, validate_contract, column, value
 
 
 def test_contract_ranges_include_boundary_values(valid_trip, validate_contract):
-    upper = valid_trip.assign(trip_distance=50, fare_amount=200, total_amount=250, passenger_count=8)
+    upper = valid_trip.assign(
+        trip_distance=50, fare_amount=200, total_amount=250, passenger_count=8
+    )
     lower = valid_trip.assign(trip_distance=0, fare_amount=0, total_amount=0, passenger_count=1)
     records = pd.concat([upper, lower], ignore_index=True)
     assert validate_contract(records).success
