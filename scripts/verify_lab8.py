@@ -2,7 +2,6 @@ import json
 import subprocess
 import time
 from pathlib import Path
-from urllib.error import URLError
 from urllib.request import urlopen
 
 from app.trip_data import LABELLED_FILE, REFERENCE_SIZE, load_trips
@@ -34,7 +33,7 @@ def wait(check, timeout=120):
         try:
             if value := check():
                 return value
-        except (URLError, TimeoutError):
+        except OSError:
             pass
         time.sleep(2)
     raise AssertionError(f"Timeout: {check.__name__}")
@@ -68,7 +67,9 @@ def main():
     trips = load_trips(LABELLED_FILE, skip=REFERENCE_SIZE, labelled=True)
 
     def flow(name, count=300, mode="normal", rate=40, feedback=False):
+        started_at = time.time()
         result = send(API, trips, count, rate, 42, mode, 1, feedback, workers=4)
+        result["started_at"] = started_at
         assert result["http_statuses"] == {"422" if mode == "invalid" else "200": count}, result
         save(name, result)
         return result
@@ -76,12 +77,15 @@ def main():
     initial = data("/monitoring/training")["active_version"]
     flow("normal-traffic", feedback=True)
     save("normal-drift", wait(lambda: drift(False)))
-    save("normal-quality", wait(lambda: quality("normal")))
+    normal = wait(lambda: quality("normal"))
+    assert not normal["degraded"], normal
+    save("normal-quality", normal)
     (OUTPUT / "normal.html").write_bytes(fetch(API, "/monitoring/report"))
 
     flow("shifted-traffic", mode="data-drift")
     save("data-drift", wait(lambda: drift(True)))
-    save("data-drift-alert", wait(lambda: active_alert("TaxiDataDrift")))
+    data_alert = wait(lambda: active_alert("TaxiDataDrift"))
+    save("data-drift-alert", data_alert | {"seen_at": time.time()})
     (OUTPUT / "data-drift.html").write_bytes(fetch(API, "/monitoring/report"))
     wait(lambda: any(e["alert"] == "TaxiDataDrift" and e["status"] == "waiting"
                      for e in data("/monitoring/training")["events"]))
@@ -112,9 +116,18 @@ def main():
     save("quality-after-training", wait(lambda: quality("concept-drift")))
 
     flow("invalid-traffic", count=140, mode="invalid")
-    save("invalid-alert", wait(lambda: active_alert("TaxiInvalidRequests")))
+    invalid = wait(lambda: active_alert("TaxiInvalidRequests"))
+    save("invalid-alert", invalid | {"seen_at": time.time()})
+    container = subprocess.check_output(["docker", "compose", "ps", "-q", "api"], text=True).strip()
     for rate in (20, 50, 100):
-        flow(f"load-{rate}", count=80, rate=rate)
+        with subprocess.Popen(
+            ["docker", "stats", "--no-stream", "--format", "{{json .}}", container],
+            stdout=subprocess.PIPE, text=True,
+        ) as process:
+            flow(f"load-{rate}", count=80, rate=rate)
+            snapshot, _ = process.communicate(timeout=10)
+        if process.returncode == 0 and snapshot.strip():
+            save(f"resources-{rate}", json.loads(snapshot))
 
     latest = data("/inference-logs?limit=1")["records"][0]["request_id"]
     subprocess.run(["docker", "compose", "restart", "api", "trainer"], check=True)

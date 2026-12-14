@@ -54,13 +54,14 @@ class LearningStore:
                 return "duplicate"
         return "missing"
 
-    def labelled(self, version: str, limit: int):
+    def labelled(self, version: str, limit: int, scenario: str | None = None):
         sql = """
             SELECT i.*, f.actual_total_usd, f.scenario
             FROM feedback AS f JOIN inference AS i USING(request_id)
             WHERE i.http_status = 200 AND i.model_version = ?
+            AND (? IS NULL OR f.scenario = ?)
             ORDER BY f.received_at DESC LIMIT ?
         """
         with closing(self.journal.connect()) as db:
-            rows = db.execute(sql, (version, limit)).fetchall()
+            rows = db.execute(sql, (version, scenario, scenario, limit)).fetchall()
         return [decode_row(row) for row in rows]

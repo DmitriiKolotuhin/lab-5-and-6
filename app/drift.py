@@ -155,9 +155,7 @@ async def run_monitor(state, reference_path: Path, config, report_path: Path, st
                     state.learning.labelled, active.version, config.window
                 )
                 state.quality = await asyncio.to_thread(
-                    quality_status, rows, quality_reference, config.minimum,
-                    float(os.getenv("TAXI_RMSE_INCREASE", "0.5")),
-                    float(os.getenv("TAXI_F1_DECREASE", "0.2")),
+                    monitor_quality, state.learning, rows, active, quality_reference, config
                 )
         except Exception:
             logger.exception("Could not run drift check")
@@ -167,3 +165,21 @@ async def run_monitor(state, reference_path: Path, config, report_path: Path, st
             await asyncio.wait_for(stop.wait(), timeout=config.interval)
         except TimeoutError:
             pass
+
+
+def monitor_quality(learning, rows, active, reference, config):
+    scenario = rows[0]["scenario"] if rows else None
+    if active.quality is None and scenario in {"normal", "concept-drift"}:
+        normal = learning.labelled(active.version, config.window, "normal")
+        if scenario == "normal" and len(normal) < config.window:
+            return {"status": "insufficient_data", "size": len(normal), "scenario": "normal"}
+        if len(normal) >= config.window:
+            control = quality_status(normal, reference, config.minimum)
+            reference = {
+                name: control[name] for name in ("size", "rmse", "mae", "accuracy", "f1", "roc_auc")
+            }
+    return quality_status(
+        rows, reference, config.minimum,
+        float(os.getenv("TAXI_RMSE_INCREASE", "0.5")),
+        float(os.getenv("TAXI_F1_DECREASE", "0.2")),
+    )
