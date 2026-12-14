@@ -55,7 +55,10 @@ def main():
     assert wait_for(lambda: prometheus_value('taxi_requests_total{outcome="error"}') == 1)
     assert wait_for(lambda: prometheus_value("taxi_mean_fare_usd")) > 0
     dashboard = wait_for(lambda: read_json(GRAFANA + "/api/dashboards/uid/taxi-monitoring"))
-    assert len(dashboard["dashboard"]["panels"]) >= 13
+    board = dashboard["dashboard"]
+    assert board["title"] == "Мониторинг поездок NYC Yellow Taxi"
+    assert all("\ufffd" not in panel["title"] for panel in board["panels"])
+    assert len(board["panels"]) >= 13
     proxy = GRAFANA + "/api/datasources/proxy/uid/taxi-prometheus/api/v1/query"
     assert wait_for(lambda: prometheus_value("taxi_window_size", proxy) == 300)
     print("Drift:", status["drift_detected"], "Share:", status["drift_share"])
