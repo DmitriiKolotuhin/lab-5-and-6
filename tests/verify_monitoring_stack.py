@@ -35,7 +35,9 @@ def prometheus_value(query, url=PROMETHEUS + "/api/v1/query"):
 
 def drift_result():
     status = json.loads(smoke_api.get("/monitoring/status"))
-    return status if status["status"] in {"ready", "partial"} else None
+    if status["status"] in {"ready", "partial"} and status["window_size"] == 300:
+        return status
+    return None
 
 
 def main():
