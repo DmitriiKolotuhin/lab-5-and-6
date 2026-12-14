@@ -1,65 +1,56 @@
-name: Taxi CI
-
+name: Lab 8 milestone
 on:
   push:
-  pull_request:
-
+    branches: [lab8-verification]
 permissions:
   contents: read
-
 jobs:
-  quality:
+  tag:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 18
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ref=refs/tags/lab-8
+          expected=7d97fce33285b10d6fc7d38f7f85cfca551991da
+          for attempt in $(seq 1 180); do
+            result=$(gh run list --branch main --commit "$expected" --event push \
+              --json status,conclusion --jq '.[0] | .status + ":" + .conclusion')
+            if [ "$result" = "completed:success" ]; then break; fi
+            if [[ "$result" == completed:* ]]; then exit 1; fi
+            sleep 5
+          done
+          test "$result" = "completed:success"
+          git ls-remote --exit-code origin "$ref" || git push origin "$expected:$ref"
+          test "$(git ls-remote origin "$ref" | cut -f1)" = "$expected"
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      TAXI_DRIFT_INTERVAL: '5'
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
-          cache: pip
-          cache-dependency-path: requirements*.txt
-      - name: Install dependencies
-        run: python -m pip install -r requirements-dev.txt
-      - name: Lint
-        run: ruff check .
-      - name: Unit and API tests
-        run: python -m pytest -q
-      - name: Verify the standalone API
-        run: |
-          trap 'docker logs taxi-ci; docker rm -f taxi-ci' EXIT
-          docker build --tag nyc-taxi-inference:ci .
-          docker run --detach --name taxi-ci --publish 127.0.0.1:8000:8000 nyc-taxi-inference:ci
-          curl --silent --show-error --fail --retry 20 --retry-delay 2 \
-            --retry-all-errors --max-time 5 http://127.0.0.1:8000/health
-          python tests/smoke_api.py
-      - name: Verify monitoring with Docker Compose
-        env:
-          TAXI_DRIFT_INTERVAL: '5'
-        run: |
-          docker compose config --quiet
+      - run: |
+          python -m pip install pandas==2.2.3 pydantic plotly
           docker compose up --build -d
           curl --silent --show-error --fail --retry 20 --retry-delay 2 \
             --retry-all-errors --max-time 5 http://127.0.0.1:8000/health
-          python -m scripts.send_taxi --count 300 --rate 30
-          PYTHONPATH=tests python tests/verify_monitoring_stack.py > stack-check.txt
-          cat stack-check.txt
-          previous=$(tail -n 1 stack-check.txt)
-          docker compose rm --stop --force api
-          docker compose up -d api
-          curl --silent --show-error --fail --retry 20 --retry-delay 2 \
-            --retry-all-errors --max-time 5 http://127.0.0.1:8000/health
-          curl --silent --show-error --fail 'http://127.0.0.1:8000/inference-logs?limit=1' \
-            | grep -F "$previous"
-          docker compose ps
-      - name: Verify alerts and continuous training
-        run: python -m scripts.verify_lab8
+          python -m scripts.verify_lab8
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Lab8-Results
+          name: Lab8-Demonstration
           path: lab8-results/
           if-no-files-found: ignore
       - if: always()
-        run: |
-          docker compose logs --tail 60
-          docker compose down --volumes
+        run: docker compose logs --tail 30

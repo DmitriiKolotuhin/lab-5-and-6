@@ -1,5 +1,7 @@
 import json
+import shutil
 import subprocess
+import tempfile
 import time
 from pathlib import Path
 from urllib.request import urlopen
@@ -62,6 +64,23 @@ def accepted():
     return next((item for item in report["events"] if item["status"] == "accepted"), None)
 
 
+def screenshot(name, url):
+    chrome = shutil.which("google-chrome") or shutil.which("chromium")
+    if chrome is None:
+        return
+    with tempfile.TemporaryDirectory() as profile:
+        try:
+            subprocess.run(
+                [chrome, "--headless", "--no-sandbox", "--disable-dev-shm-usage",
+                 "--window-size=1280,920", "--virtual-time-budget=7000",
+                 f"--user-data-dir={profile}",
+                 f"--screenshot={(OUTPUT / (name + '.png')).resolve()}", url],
+                check=True, timeout=30, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            )
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
+            print(f"Screenshot unavailable: {name}: {exc}", flush=True)
+
+
 def main():
     OUTPUT.mkdir(exist_ok=True)
     trips = load_trips(LABELLED_FILE, skip=REFERENCE_SIZE, labelled=True)
@@ -80,12 +99,17 @@ def main():
     normal = wait(lambda: quality("normal"))
     assert not normal["degraded"], normal
     save("normal-quality", normal)
+    screenshot("grafana-normal", "http://127.0.0.1:3000/d/taxi-monitoring")
     (OUTPUT / "normal.html").write_bytes(fetch(API, "/monitoring/report"))
 
     flow("shifted-traffic", mode="data-drift")
     save("data-drift", wait(lambda: drift(True)))
     data_alert = wait(lambda: active_alert("TaxiDataDrift"))
     save("data-drift-alert", data_alert | {"seen_at": time.time()})
+    screenshot("grafana-data-drift", "http://127.0.0.1:3000/d/taxi-monitoring")
+    screenshot("evidently", API + "/monitoring/report")
+    screenshot("alertmanager", ALERTMANAGER + "/#/alerts")
+    screenshot("prometheus-alerts", "http://127.0.0.1:9090/alerts")
     (OUTPUT / "data-drift.html").write_bytes(fetch(API, "/monitoring/report"))
     wait(lambda: any(e["alert"] == "TaxiDataDrift" and e["status"] == "waiting"
                      for e in data("/monitoring/training")["events"]))
@@ -109,6 +133,7 @@ def main():
         details["candidate"]["rmse"]
     )
     save("training", event)
+    screenshot("training", API + "/monitoring/training")
     upgraded = details["new_version"]
     assert initial != upgraded
     wait(lambda: data("/monitoring/training")["active_version"] == upgraded)
