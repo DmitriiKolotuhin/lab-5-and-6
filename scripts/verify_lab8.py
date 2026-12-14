@@ -6,6 +6,7 @@ from urllib.error import URLError
 from urllib.request import urlopen
 
 from app.trip_data import LABELLED_FILE, REFERENCE_SIZE, load_trips
+from scripts.lab8_report import write_summary
 from scripts.send_taxi import send
 
 API = "http://127.0.0.1:8000"
@@ -90,6 +91,7 @@ def main():
 
     result = flow("concept-traffic", mode="concept-drift", feedback=True)
     assert result["labelled"] == 300
+
     def concept_or_accepted():
         report = quality("concept-drift")
         return report if report and report["degraded"] else accepted()
@@ -121,6 +123,7 @@ def main():
     assert data("/inference-logs?limit=1")["records"][0]["request_id"] == latest
     with (OUTPUT / "docker-compose.txt").open("w", encoding="utf-8") as file:
         subprocess.run(["docker", "compose", "ps"], stdout=file, check=True)
+    write_summary(OUTPUT)
 
 
 if __name__ == "__main__":

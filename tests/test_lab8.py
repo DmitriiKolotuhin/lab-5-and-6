@@ -27,7 +27,8 @@ def test_feedback_only_accepts_valid_first_label(tmp_path):
         for inputs, expected in (({}, 422), (TaxiRequest.model_json_schema()["example"], 200)):
             response = client.post("/predict", json=inputs)
             body = {"request_id": response.headers["X-Request-ID"], "actual_total_usd": 25}
-            assert client.post("/feedback", json=body).status_code == (201 if expected == 200 else 404)
+            feedback_status = client.post("/feedback", json=body).status_code
+            assert feedback_status == (201 if expected == 200 else 404)
         assert client.post("/feedback", json=body).status_code == 409
         assert client.post("/feedback", json={**body, "actual_total_usd": -5}).status_code == 422
         state = client.app.state

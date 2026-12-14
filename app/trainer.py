@@ -126,6 +126,7 @@ def train_pending(store, registry, minimum, cooldown):
             if pointer.exists() and metadata.exists():
                 previous_result = json.loads(metadata.read_text(encoding="utf-8"))
                 if previous_result.get("event_id") == item["event_id"]:
+                    previous_result["new_version"] = active.version
                     finish(db, item["event_id"], "accepted", previous_result)
                     continue
             finish(db, item["event_id"], "failed", detail | {"error": "interrupted"})
@@ -134,15 +135,22 @@ def train_pending(store, registry, minimum, cooldown):
             WHERE status IN ('accepted', 'rejected', 'failed')
             ORDER BY finished_at DESC LIMIT 1"""
         ).fetchone()
-        event = db.execute(
-            "SELECT * FROM training_event WHERE status='waiting' ORDER BY notified_at LIMIT 1"
-        ).fetchone()
-    if event is None or (last and time.time() - last["finished_at"] < cooldown):
+        waiting = db.execute(
+            "SELECT * FROM training_event WHERE status='waiting' ORDER BY notified_at"
+        ).fetchall()
+    if not waiting or (last and time.time() - last["finished_at"] < cooldown):
         return None
 
     labels = store.labelled(active.version, 1000)
     rows, scenario = training_rows(labels)
     if len(rows) < minimum or scenario == "normal":
+        return None
+    event = next(
+        (item for item in waiting
+         if scenario != "concept-drift" or item["alert"] != "TaxiDataDrift"),
+        None,
+    )
+    if event is None:
         return None
     watermark = max(row["sequence"] for row in rows)
     last_detail = json.loads(last["detail"] or "{}") if last else {}
