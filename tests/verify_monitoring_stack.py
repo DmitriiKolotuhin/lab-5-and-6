@@ -3,7 +3,7 @@ import time
 from urllib.parse import urlencode
 from urllib.request import urlopen
 
-from smoke_api import get, main as verify_api
+import smoke_api
 
 PROMETHEUS = "http://127.0.0.1:9090"
 GRAFANA = "http://127.0.0.1:3000"
@@ -34,18 +34,18 @@ def prometheus_value(query, url=PROMETHEUS + "/api/v1/query"):
 
 
 def drift_result():
-    status = json.loads(get("/monitoring/status"))
+    status = json.loads(smoke_api.get("/monitoring/status"))
     return status if status["status"] in {"ready", "partial"} else None
 
 
 def main():
-    verify_api()
+    smoke_api.main()
     status = wait_for(drift_result)
     assert status["window_size"] == 300 and status["checked_at"] > 0
     assert len(status["columns"]) == 12 and status["status"] == "ready"
-    report = get("/monitoring/report")
+    report = smoke_api.get("/monitoring/report")
     assert b"<html" in report[:500].lower()
-    logs = json.loads(get("/inference-logs?limit=500"))["records"]
+    logs = json.loads(smoke_api.get("/inference-logs?limit=500"))["records"]
     assert len(logs) >= 302
     assert {row["http_status"] for row in logs} == {200, 422}
     assert wait_for(lambda: prometheus_value('up{job="taxi"}')) == 1

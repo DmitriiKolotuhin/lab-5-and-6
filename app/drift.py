@@ -114,7 +114,9 @@ def compare(reference, current, config):
     result["status"] = "ready" if len(evaluated) == len(FEATURES) else "partial"
     if evaluated:
         result["drift_share"] = len(changed) / len(evaluated)
-        result["drift_detected"] = result["drift_share"] >= config.share
+        confirmed = len(changed) / len(FEATURES) >= config.share
+        if confirmed or result["status"] == "ready":
+            result["drift_detected"] = confirmed
     result["drifted_features"] = changed
     return result, snapshot
 
