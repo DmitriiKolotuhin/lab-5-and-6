@@ -5,12 +5,14 @@ import os
 import time
 from dataclasses import dataclass
 from pathlib import Path
+from types import SimpleNamespace
 
 import pandas as pd
 from evidently import DataDefinition, Dataset, Report
 from evidently.metrics import ValueDrift
 
-from app.trip_data import REFERENCE_SIZE, load_trips
+from app.quality import baseline, quality_status
+from app.trip_data import LABELLED_FILE, REFERENCE_SIZE, load_trips
 from src.data_validation import FEATURES
 from src.preprocessing import prepare_features
 
@@ -132,17 +134,35 @@ def analyze_window(state, reference, config, report_path):
 
 
 async def run_monitor(state, reference_path: Path, config, report_path: Path, stop):
-    reference = None
+    previous = None
     while not stop.is_set():
         try:
-            if reference is None:
-                reference = await asyncio.to_thread(reference_frame, reference_path, state.models)
-            state.drift_status = await asyncio.to_thread(
-                analyze_window, state, reference, config, report_path
-            )
+            active = await asyncio.to_thread(state.registry.get)
+            if active is not None:
+                if active.version != previous:
+                    reference = await asyncio.to_thread(
+                        reference_frame, reference_path, active.models
+                    )
+                    quality_reference = active.quality or await asyncio.to_thread(
+                        baseline, LABELLED_FILE, active.models
+                    )
+                    previous = active.version
+                view = SimpleNamespace(journal=state.journal, model_version=active.version)
+                state.drift_status = await asyncio.to_thread(
+                    analyze_window, view, reference, config, report_path
+                )
+                rows = await asyncio.to_thread(
+                    state.learning.labelled, active.version, config.window
+                )
+                state.quality = await asyncio.to_thread(
+                    quality_status, rows, quality_reference, config.minimum,
+                    float(os.getenv("TAXI_RMSE_INCREASE", "0.5")),
+                    float(os.getenv("TAXI_F1_DECREASE", "0.2")),
+                )
         except Exception:
             logger.exception("Could not run drift check")
             state.drift_status = {"status": "error", "checked_at": time.time()}
+            state.quality = {"status": "error", "size": 0}
         try:
             await asyncio.wait_for(stop.wait(), timeout=config.interval)
         except TimeoutError:

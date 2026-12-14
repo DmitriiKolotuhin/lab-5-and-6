@@ -10,7 +10,7 @@ permissions:
 jobs:
   quality:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -51,6 +51,14 @@ jobs:
           curl --silent --show-error --fail 'http://127.0.0.1:8000/inference-logs?limit=1' \
             | grep -F "$previous"
           docker compose ps
+      - name: Verify alerts and continuous training
+        run: python -m scripts.verify_lab8
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Lab8-Results
+          path: lab8-results/
+          if-no-files-found: ignore
       - if: always()
         run: |
           docker compose logs --tail 60

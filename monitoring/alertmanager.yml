@@ -1,0 +1,12 @@
+route:
+  receiver: trainer
+  group_by: [alertname]
+  group_wait: 1s
+  group_interval: 5s
+  repeat_interval: 2m
+
+receivers:
+  - name: trainer
+    webhook_configs:
+      - url: http://trainer:8001/alerts
+        send_resolved: true

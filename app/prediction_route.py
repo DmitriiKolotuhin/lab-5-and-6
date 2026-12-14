@@ -79,7 +79,8 @@ class LoggedPrediction(APIRoute):
                     state.journal.append, request_id=request_id, received_at=received,
                     inputs=inputs, prediction=getattr(request.state, "prediction", None),
                     inference_seconds=inference_seconds, request_seconds=duration,
-                    http_status=response.status_code, model_version=state.model_version,
+                    http_status=response.status_code,
+                    model_version=getattr(request.state, "model_version", state.model_version),
                     error=error,
                 )
             except sqlite3.Error:

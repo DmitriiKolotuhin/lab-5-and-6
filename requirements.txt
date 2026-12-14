@@ -1,5 +1,6 @@
 evidently==0.7.19
 fastapi==0.115.12
+filelock==3.18.0
 joblib==1.4.2
 numpy==2.2.6
 pandas==2.2.3

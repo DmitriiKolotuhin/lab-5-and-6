@@ -1,0 +1,24 @@
+groups:
+  - name: taxi
+    rules:
+      - alert: TaxiDataDrift
+        expr: taxi_data_drift == 1
+        for: 10s
+      - alert: TaxiQualityDegraded
+        expr: taxi_quality_degraded == 1
+        for: 10s
+      - alert: TaxiRegressionError
+        expr: taxi_quality_rmse_ratio > 1.5
+        for: 10s
+      - alert: TaxiClassificationError
+        expr: taxi_quality_f1_ratio < 0.8
+        for: 10s
+      - alert: TaxiInvalidRequests
+        expr: sum(rate(taxi_requests_total{outcome="error"}[1m])) / sum(rate(taxi_requests_total[1m])) > 0.1
+        for: 10s
+      - alert: TaxiUnavailable
+        expr: up{job="taxi"} == 0 or taxi_model_ready == 0
+        for: 10s
+      - alert: TaxiTrainingFailed
+        expr: increase(taxi_training_runs{status="failed"}[5m]) > 0
+        for: 5s
