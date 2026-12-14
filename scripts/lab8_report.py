@@ -1,7 +1,6 @@
 import csv
 import json
 
-import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
 METRICS = ("rmse", "mae", "f1", "accuracy", "roc_auc")
@@ -47,7 +46,7 @@ def write_summary(directory):
          "method": drift[1][key].get("method")}
         for key in drift[0]
     ])
-    figure = make_subplots(rows=2, cols=2, subplot_titles=("RMSE", "F1", "Нагрузка", "Задержка"))
+    figure = make_subplots(rows=2, cols=2, subplot_titles=("RMSE", "F1", "����㧪�", "����প�"))
     for column, metric in enumerate(("rmse", "f1"), 1):
         figure.add_bar(
             x=[row["stage"] for row in quality], y=[row[metric] for row in quality],

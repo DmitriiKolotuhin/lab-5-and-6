@@ -123,3 +123,19 @@ def test_data_shift_draws_unchanged_real_trips():
     trips = load_trips(LABELLED_FILE, skip=REFERENCE_SIZE, labelled=True)
     selected = select_trips(trips, 30, "data-drift", 1, random.Random(42))
     assert all(row in trips and row[0]["passenger_count"] >= 2 for row in selected)
+
+
+def test_worker_rejects_candidate_with_worse_quality(labelled_reference, monkeypatch):
+    registry, store, before = labelled_reference
+
+    def poor_candidate(*args):
+        return before.models, {
+            "active": {"rmse": 5, "f1": 0.8},
+            "candidate": {"rmse": 10, "f1": 0.1},
+        }
+
+    monkeypatch.setattr("app.trainer.fit_and_compare", poor_candidate)
+    receive(store, [alert()])
+    assert tick(store, registry, 90, 1) == "rejected"
+    assert registry.get().version == before.version
+    assert events(store)[0]["detail"]["candidate"]["rmse"] == 10

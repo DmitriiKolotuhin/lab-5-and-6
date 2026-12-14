@@ -74,13 +74,17 @@ class LoggedPrediction(APIRoute):
             inputs = getattr(request.state, "inputs", {})
             duration = perf_counter() - started
             inference_seconds = getattr(request.state, "inference_seconds", None)
+            version = getattr(request.state, "model_version", None)
+            if version is None:
+                active = await run_in_threadpool(state.registry.get)
+                version = active.version if active else None
             try:
                 await run_in_threadpool(
                     state.journal.append, request_id=request_id, received_at=received,
                     inputs=inputs, prediction=getattr(request.state, "prediction", None),
                     inference_seconds=inference_seconds, request_seconds=duration,
                     http_status=response.status_code,
-                    model_version=getattr(request.state, "model_version", state.model_version),
+                    model_version=version,
                     error=error,
                 )
             except sqlite3.Error:
