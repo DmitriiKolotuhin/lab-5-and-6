@@ -18,8 +18,8 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          ref=refs/tags/lab-8
-          expected=7d97fce33285b10d6fc7d38f7f85cfca551991da
+          ref=refs/tags/lab-8-final
+          expected=4c3247fdacba2d39b740172b953880f165622f2c
           for attempt in $(seq 1 180); do
             result=$(gh run list --branch main --commit "$expected" --event push \
               --json status,conclusion --jq '.[0] | .status + ":" + .conclusion')

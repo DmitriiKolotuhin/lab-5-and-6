@@ -1,6 +1,6 @@
 {
   "uid": "taxi-monitoring",
-  "title": "�����ਭ� ������� NYC Yellow Taxi",
+  "title": "Мониторинг поездок NYC Yellow Taxi",
   "schemaVersion": 39,
   "version": 1,
   "refresh": "5s",
@@ -12,7 +12,7 @@
   "panels": [
     {
       "id": 1,
-      "title": "������",
+      "title": "Запросы",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -28,7 +28,7 @@
         {
           "refId": "A",
           "expr": "sum(taxi_requests_total)",
-          "legendFormat": "������",
+          "legendFormat": "Запросы",
           "range": true
         }
       ],
@@ -42,7 +42,7 @@
     },
     {
       "id": 2,
-      "title": "�訡��",
+      "title": "Ошибки",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -58,7 +58,7 @@
         {
           "refId": "A",
           "expr": "taxi_requests_total{outcome=\"error\"}",
-          "legendFormat": "�訡��",
+          "legendFormat": "Ошибки",
           "range": true
         }
       ],
@@ -72,7 +72,7 @@
     },
     {
       "id": 3,
-      "title": "������ � ᥪ㭤�",
+      "title": "Запросы в секунду",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -88,7 +88,7 @@
         {
           "refId": "A",
           "expr": "sum(rate(taxi_requests_total[$__rate_interval]))",
-          "legendFormat": "������ � ᥪ㭤�",
+          "legendFormat": "Запросы в секунду",
           "range": true
         }
       ],
@@ -102,7 +102,7 @@
     },
     {
       "id": 4,
-      "title": "�६� ���७� (95-� ��業⨫�)",
+      "title": "Время инференса (95-й процентиль)",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -118,7 +118,7 @@
         {
           "refId": "A",
           "expr": "histogram_quantile(0.95, sum by (le) (rate(taxi_inference_seconds_bucket[$__rate_interval])))",
-          "legendFormat": "�६� ���७� (95-� ��業⨫�)",
+          "legendFormat": "Время инференса (95-й процентиль)",
           "range": true
         }
       ],
@@ -132,7 +132,7 @@
     },
     {
       "id": 5,
-      "title": "�।��� �⮨�����",
+      "title": "Средняя стоимость",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -148,7 +148,7 @@
         {
           "refId": "A",
           "expr": "taxi_mean_fare_usd",
-          "legendFormat": "�।��� �⮨�����",
+          "legendFormat": "Средняя стоимость",
           "range": true
         }
       ],
@@ -162,7 +162,7 @@
     },
     {
       "id": 6,
-      "title": "�।��� ����ﭨ�",
+      "title": "Среднее расстояние",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -178,7 +178,7 @@
         {
           "refId": "A",
           "expr": "taxi_mean_distance_miles",
-          "legendFormat": "�।��� ����ﭨ�",
+          "legendFormat": "Среднее расстояние",
           "range": true
         }
       ],
@@ -192,7 +192,7 @@
     },
     {
       "id": 7,
-      "title": "������� �� ��� ���ᠦ�஢",
+      "title": "Поездки по числу пассажиров",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -222,7 +222,7 @@
     },
     {
       "id": 8,
-      "title": "���� ��ண�� �������",
+      "title": "Доля дорогих поездок",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -238,7 +238,7 @@
         {
           "refId": "A",
           "expr": "taxi_expensive_share",
-          "legendFormat": "���� ��ண�� �������",
+          "legendFormat": "Доля дорогих поездок",
           "range": true
         }
       ],
@@ -252,7 +252,7 @@
     },
     {
       "id": 9,
-      "title": "����� ������",
+      "title": "Сдвиг данных",
       "type": "stat",
       "datasource": {
         "type": "prometheus",
@@ -268,7 +268,7 @@
         {
           "refId": "A",
           "expr": "taxi_data_drift",
-          "legendFormat": "����� ������",
+          "legendFormat": "Сдвиг данных",
           "instant": true,
           "range": false
         }
@@ -281,11 +281,11 @@
               "type": "value",
               "options": {
                 "0": {
-                  "text": "���",
+                  "text": "Нет",
                   "color": "green"
                 },
                 "1": {
-                  "text": "����",
+                  "text": "Есть",
                   "color": "red"
                 }
               }
@@ -295,7 +295,7 @@
               "options": {
                 "match": "nan",
                 "result": {
-                  "text": "�������筮 ������",
+                  "text": "Недостаточно данных",
                   "color": "gray"
                 }
               }
@@ -316,7 +316,7 @@
     },
     {
       "id": 10,
-      "title": "���� �ਧ����� � ᤢ����",
+      "title": "Доля признаков со сдвигом",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -332,7 +332,7 @@
         {
           "refId": "A",
           "expr": "taxi_drift_share",
-          "legendFormat": "���� �ਧ����� � ᤢ����",
+          "legendFormat": "Доля признаков со сдвигом",
           "range": true
         }
       ],
@@ -346,7 +346,7 @@
     },
     {
       "id": 11,
-      "title": "����ﭨ� �ࢨ� � ������",
+      "title": "Состояние сервиса и модели",
       "type": "stat",
       "datasource": {
         "type": "prometheus",
@@ -369,7 +369,7 @@
         {
           "refId": "B",
           "expr": "taxi_model_ready",
-          "legendFormat": "������",
+          "legendFormat": "Модель",
           "instant": true,
           "range": false
         }
@@ -382,11 +382,11 @@
               "type": "value",
               "options": {
                 "0": {
-                  "text": "������㯥�",
+                  "text": "Недоступен",
                   "color": "red"
                 },
                 "1": {
-                  "text": "����㯥�",
+                  "text": "Доступен",
                   "color": "green"
                 }
               }
@@ -407,7 +407,7 @@
     },
     {
       "id": 12,
-      "title": "������ ����",
+      "title": "Размер окна",
       "type": "stat",
       "datasource": {
         "type": "prometheus",
@@ -423,7 +423,7 @@
         {
           "refId": "A",
           "expr": "taxi_window_size",
-          "legendFormat": "������ ����",
+          "legendFormat": "Размер окна",
           "instant": true,
           "range": false
         }
@@ -446,7 +446,7 @@
     },
     {
       "id": 13,
-      "title": "��᫥���� �஢�ઠ",
+      "title": "Последняя проверка",
       "type": "stat",
       "datasource": {
         "type": "prometheus",
@@ -462,7 +462,7 @@
         {
           "refId": "A",
           "expr": "taxi_drift_checked_timestamp_seconds * 1000",
-          "legendFormat": "��᫥���� �஢�ઠ",
+          "legendFormat": "Последняя проверка",
           "instant": true,
           "range": false
         }
