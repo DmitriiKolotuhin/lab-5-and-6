@@ -1,4 +1,4 @@
-from prometheus_client import CollectorRegistry, Counter, Gauge, Histogram, generate_latest
+from prometheus_client import CollectorRegistry, Counter, Gauge, Histogram, Info, generate_latest
 
 
 class Telemetry:
@@ -38,6 +38,13 @@ class Telemetry:
             "taxi_drift_checked_timestamp_seconds", "Last check timestamp", registry=registry
         )
 
+        self.quality = {
+            key: Gauge(f"taxi_quality_{key}", f"Model quality {key}", registry=registry)
+            for key in ("rmse", "mae", "accuracy", "f1", "roc_auc", "rmse_ratio", "f1_ratio",
+                        "degraded", "size")
+        }
+        self.model = Info("taxi_model", "Active model version", registry=registry)
+
     def observe(self, status, duration, inference_seconds, inputs):
         self.requests.labels("success" if status == 200 else "error").inc()
         self.duration.observe(duration)
@@ -46,7 +53,11 @@ class Telemetry:
         if status == 200:
             self.passengers.labels(str(inputs["passenger_count"])).inc()
 
-    def render(self, rows, status, model_ready):
+    def render(self, rows, status, model_ready, quality, version):
+        self.model.info({"version": version or ""})
+        for key, gauge in self.quality.items():
+            value = quality.get(key)
+            gauge.set(value if value is not None else float("nan"))
         self.model_ready.set(model_ready)
         for gauge, values in (
             (self.mean_fare, [row["predicted_total_usd"] for row in rows]),

@@ -1,6 +1,6 @@
 {
   "uid": "taxi-monitoring",
-  "title": "Мониторинг поездок NYC Yellow Taxi",
+  "title": "�����ਭ� ������� NYC Yellow Taxi",
   "schemaVersion": 39,
   "version": 1,
   "refresh": "5s",
@@ -12,7 +12,7 @@
   "panels": [
     {
       "id": 1,
-      "title": "Запросы",
+      "title": "������",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -28,7 +28,7 @@
         {
           "refId": "A",
           "expr": "sum(taxi_requests_total)",
-          "legendFormat": "Запросы",
+          "legendFormat": "������",
           "range": true
         }
       ],
@@ -42,7 +42,7 @@
     },
     {
       "id": 2,
-      "title": "Ошибки",
+      "title": "�訡��",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -58,7 +58,7 @@
         {
           "refId": "A",
           "expr": "taxi_requests_total{outcome=\"error\"}",
-          "legendFormat": "Ошибки",
+          "legendFormat": "�訡��",
           "range": true
         }
       ],
@@ -72,7 +72,7 @@
     },
     {
       "id": 3,
-      "title": "Запросы в секунду",
+      "title": "������ � ᥪ㭤�",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -88,7 +88,7 @@
         {
           "refId": "A",
           "expr": "sum(rate(taxi_requests_total[$__rate_interval]))",
-          "legendFormat": "Запросы в секунду",
+          "legendFormat": "������ � ᥪ㭤�",
           "range": true
         }
       ],
@@ -102,7 +102,7 @@
     },
     {
       "id": 4,
-      "title": "Время инференса (95-й процентиль)",
+      "title": "�६� ���७� (95-� ��業⨫�)",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -118,7 +118,7 @@
         {
           "refId": "A",
           "expr": "histogram_quantile(0.95, sum by (le) (rate(taxi_inference_seconds_bucket[$__rate_interval])))",
-          "legendFormat": "Время инференса (95-й процентиль)",
+          "legendFormat": "�६� ���७� (95-� ��業⨫�)",
           "range": true
         }
       ],
@@ -132,7 +132,7 @@
     },
     {
       "id": 5,
-      "title": "Средняя стоимость",
+      "title": "�।��� �⮨�����",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -148,7 +148,7 @@
         {
           "refId": "A",
           "expr": "taxi_mean_fare_usd",
-          "legendFormat": "Средняя стоимость",
+          "legendFormat": "�।��� �⮨�����",
           "range": true
         }
       ],
@@ -162,7 +162,7 @@
     },
     {
       "id": 6,
-      "title": "Среднее расстояние",
+      "title": "�।��� ����ﭨ�",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -178,7 +178,7 @@
         {
           "refId": "A",
           "expr": "taxi_mean_distance_miles",
-          "legendFormat": "Среднее расстояние",
+          "legendFormat": "�।��� ����ﭨ�",
           "range": true
         }
       ],
@@ -192,7 +192,7 @@
     },
     {
       "id": 7,
-      "title": "Поездки по числу пассажиров",
+      "title": "������� �� ��� ���ᠦ�஢",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -222,7 +222,7 @@
     },
     {
       "id": 8,
-      "title": "Доля дорогих поездок",
+      "title": "���� ��ண�� �������",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -238,7 +238,7 @@
         {
           "refId": "A",
           "expr": "taxi_expensive_share",
-          "legendFormat": "Доля дорогих поездок",
+          "legendFormat": "���� ��ண�� �������",
           "range": true
         }
       ],
@@ -252,7 +252,7 @@
     },
     {
       "id": 9,
-      "title": "Сдвиг данных",
+      "title": "����� ������",
       "type": "stat",
       "datasource": {
         "type": "prometheus",
@@ -268,7 +268,7 @@
         {
           "refId": "A",
           "expr": "taxi_data_drift",
-          "legendFormat": "Сдвиг данных",
+          "legendFormat": "����� ������",
           "instant": true,
           "range": false
         }
@@ -281,11 +281,11 @@
               "type": "value",
               "options": {
                 "0": {
-                  "text": "Нет",
+                  "text": "���",
                   "color": "green"
                 },
                 "1": {
-                  "text": "Есть",
+                  "text": "����",
                   "color": "red"
                 }
               }
@@ -295,7 +295,7 @@
               "options": {
                 "match": "nan",
                 "result": {
-                  "text": "Недостаточно данных",
+                  "text": "�������筮 ������",
                   "color": "gray"
                 }
               }
@@ -316,7 +316,7 @@
     },
     {
       "id": 10,
-      "title": "Доля признаков со сдвигом",
+      "title": "���� �ਧ����� � ᤢ����",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -332,7 +332,7 @@
         {
           "refId": "A",
           "expr": "taxi_drift_share",
-          "legendFormat": "Доля признаков со сдвигом",
+          "legendFormat": "���� �ਧ����� � ᤢ����",
           "range": true
         }
       ],
@@ -346,7 +346,7 @@
     },
     {
       "id": 11,
-      "title": "Состояние сервиса и модели",
+      "title": "����ﭨ� �ࢨ� � ������",
       "type": "stat",
       "datasource": {
         "type": "prometheus",
@@ -369,7 +369,7 @@
         {
           "refId": "B",
           "expr": "taxi_model_ready",
-          "legendFormat": "Модель",
+          "legendFormat": "������",
           "instant": true,
           "range": false
         }
@@ -382,11 +382,11 @@
               "type": "value",
               "options": {
                 "0": {
-                  "text": "Недоступен",
+                  "text": "������㯥�",
                   "color": "red"
                 },
                 "1": {
-                  "text": "Доступен",
+                  "text": "����㯥�",
                   "color": "green"
                 }
               }
@@ -407,7 +407,7 @@
     },
     {
       "id": 12,
-      "title": "Размер окна",
+      "title": "������ ����",
       "type": "stat",
       "datasource": {
         "type": "prometheus",
@@ -423,7 +423,7 @@
         {
           "refId": "A",
           "expr": "taxi_window_size",
-          "legendFormat": "Размер окна",
+          "legendFormat": "������ ����",
           "instant": true,
           "range": false
         }
@@ -446,7 +446,7 @@
     },
     {
       "id": 13,
-      "title": "Последняя проверка",
+      "title": "��᫥���� �஢�ઠ",
       "type": "stat",
       "datasource": {
         "type": "prometheus",
@@ -462,7 +462,7 @@
         {
           "refId": "A",
           "expr": "taxi_drift_checked_timestamp_seconds * 1000",
-          "legendFormat": "Последняя проверка",
+          "legendFormat": "��᫥���� �஢�ઠ",
           "instant": true,
           "range": false
         }
@@ -476,6 +476,358 @@
       "options": {
         "colorMode": "value",
         "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 14,
+      "title": "Ухудшение качества",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "taxi-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 42,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "taxi_quality_degraded",
+          "instant": true,
+          "range": false,
+          "legendFormat": "Ухудшение качества"
+        }
+      ],
+      "options": {
+        "textMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 15,
+      "title": "Активные алерты",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "taxi-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 49,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(ALERTS{alertstate=\"firing\"}) or vector(0)",
+          "instant": true,
+          "range": false,
+          "legendFormat": "Активные алерты"
+        }
+      ],
+      "options": {
+        "textMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 16,
+      "title": "RMSE",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "taxi-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 49,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "taxi_quality_rmse",
+          "instant": true,
+          "range": false,
+          "legendFormat": "RMSE"
+        }
+      ],
+      "options": {
+        "textMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 17,
+      "title": "F1",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "taxi-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 56,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "taxi_quality_f1",
+          "instant": true,
+          "range": false,
+          "legendFormat": "F1"
+        }
+      ],
+      "options": {
+        "textMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 18,
+      "title": "Accuracy",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "taxi-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 56,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "taxi_quality_accuracy",
+          "instant": true,
+          "range": false,
+          "legendFormat": "Accuracy"
+        }
+      ],
+      "options": {
+        "textMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 19,
+      "title": "ROC-AUC",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "taxi-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 63,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "taxi_quality_roc_auc",
+          "instant": true,
+          "range": false,
+          "legendFormat": "ROC-AUC"
+        }
+      ],
+      "options": {
+        "textMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 20,
+      "title": "Размеченные запросы",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "taxi-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 63,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "taxi_quality_size",
+          "instant": true,
+          "range": false,
+          "legendFormat": "Размеченные запросы"
+        }
+      ],
+      "options": {
+        "textMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 21,
+      "title": "Состояние обучения",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "taxi-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 70,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "taxi_training_running",
+          "instant": true,
+          "range": false,
+          "legendFormat": "Состояние обучения"
+        }
+      ],
+      "options": {
+        "textMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 22,
+      "title": "Результаты обучения",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "taxi-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 70,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "taxi_training_runs",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{status}}"
+        }
+      ],
+      "options": {
+        "textMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 23,
+      "title": "Версия модели",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "taxi-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 77,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "taxi_model_info",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{version}}"
+        }
+      ],
+      "options": {
+        "textMode": "name",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 24,
+      "title": "RMSE на общей контрольной выборке",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "taxi-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 77,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "taxi_training_comparison_rmse",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{model}}"
+        }
+      ],
+      "options": {
+        "textMode": "auto",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"

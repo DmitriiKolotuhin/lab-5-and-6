@@ -13,3 +13,5 @@ var/
 data/*
 !data/taxi_sample.csv
 !data/monitoring_trips.csv.gz
+!data/labelled_trips.csv.gz
+lab8-results/

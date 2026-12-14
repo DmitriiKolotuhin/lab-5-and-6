@@ -37,6 +37,15 @@ def fit_pipeline(estimator, features, target):
     return pipeline.fit(features, target)
 
 
+def fit_taxi_models(features, fares):
+    classifier = fit_pipeline(
+        LogisticRegression(max_iter=1000, C=1.0, class_weight="balanced", random_state=SEED),
+        features,
+        fares.ge(PRICE_THRESHOLD),
+    )
+    return classifier, fit_pipeline(Ridge(alpha=1.0), features, fares)
+
+
 def train(source: Path, destination: Path) -> dict:
     raw = pd.read_csv(source, usecols=RAW_COLUMNS, nrows=MAX_ROWS, low_memory=False)
     prepared = prepare_taxi_data(raw)
@@ -51,12 +60,7 @@ def train(source: Path, destination: Path) -> dict:
         np.arange(len(prepared)), test_size=0.2, random_state=SEED, stratify=labels
     )
     train_features, test_features = features.iloc[train_idx], features.iloc[test_idx]
-    classifier = fit_pipeline(
-        LogisticRegression(max_iter=1000, C=1.0, class_weight="balanced", random_state=SEED),
-        train_features,
-        labels.iloc[train_idx],
-    )
-    regressor = fit_pipeline(Ridge(alpha=1.0), train_features, fares.iloc[train_idx])
+    classifier, regressor = fit_taxi_models(train_features, fares.iloc[train_idx])
 
     test_labels = labels.iloc[test_idx]
     probabilities = classifier.predict_proba(test_features)[:, 1]

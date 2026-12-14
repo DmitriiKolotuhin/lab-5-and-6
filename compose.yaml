@@ -10,14 +10,31 @@ services:
       TAXI_DRIFT_INTERVAL: ${TAXI_DRIFT_INTERVAL:-30}
       TAXI_DRIFT_SHARE: ${TAXI_DRIFT_SHARE:-0.3}
       TAXI_DRIFT_NUMERIC: ${TAXI_DRIFT_NUMERIC:-0.2}
+      TAXI_RMSE_INCREASE: ${TAXI_RMSE_INCREASE:-0.5}
+      TAXI_F1_DECREASE: ${TAXI_F1_DECREASE:-0.2}
       TAXI_DRIFT_CATEGORICAL: ${TAXI_DRIFT_CATEGORICAL:-0.12}
     volumes:
       - inference:/app/var
+  trainer:
+    build: .
+    command: ["python", "-m", "uvicorn", "app.trainer:app", "--host", "0.0.0.0", "--port", "8001"]
+    environment:
+      TAXI_TRAIN_MIN: ${TAXI_TRAIN_MIN:-120}
+      TAXI_TRAIN_COOLDOWN: ${TAXI_TRAIN_COOLDOWN:-120}
+    volumes:
+      - inference:/app/var
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    ports: ["127.0.0.1:9093:9093"]
+    volumes:
+      - ./monitoring/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alerts:/alertmanager
   prometheus:
     image: prom/prometheus:v3.5.0
     ports: ["127.0.0.1:9090:9090"]
     volumes:
       - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
       - prometheus:/prometheus
   grafana:
     image: grafana/grafana:12.1.1
@@ -35,4 +52,5 @@ services:
 volumes:
   inference:
   prometheus:
+  alerts:
   grafana:
