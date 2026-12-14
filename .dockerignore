@@ -8,3 +8,5 @@
 !models/
 !models/model_classification.joblib
 !models/model_regression.joblib
+!data/
+!data/monitoring_trips.csv.gz

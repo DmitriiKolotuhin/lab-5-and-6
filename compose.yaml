@@ -1,0 +1,38 @@
+services:
+  api:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      TAXI_JOURNAL: /app/var/inference.sqlite3
+      TAXI_REFERENCE_PATH: /app/data/monitoring_trips.csv.gz
+      TAXI_DRIFT_WINDOW: ${TAXI_DRIFT_WINDOW:-300}
+      TAXI_DRIFT_MIN: ${TAXI_DRIFT_MIN:-100}
+      TAXI_DRIFT_INTERVAL: ${TAXI_DRIFT_INTERVAL:-30}
+      TAXI_DRIFT_SHARE: ${TAXI_DRIFT_SHARE:-0.3}
+      TAXI_DRIFT_NUMERIC: ${TAXI_DRIFT_NUMERIC:-0.2}
+      TAXI_DRIFT_CATEGORICAL: ${TAXI_DRIFT_CATEGORICAL:-0.12}
+    volumes:
+      - inference:/app/var
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    ports: ["127.0.0.1:9090:9090"]
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus:/prometheus
+  grafana:
+    image: grafana/grafana:12.1.1
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_SECURITY_DISABLE_INITIAL_ADMIN_CREATION: "true"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana:/var/lib/grafana
+
+volumes:
+  inference:
+  prometheus:
+  grafana:

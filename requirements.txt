@@ -1,6 +1,8 @@
+evidently==0.7.19
 fastapi==0.115.12
 joblib==1.4.2
 numpy==2.2.6
 pandas==2.2.3
+prometheus-client==0.22.1
 scikit-learn==1.6.1
 uvicorn==0.34.2

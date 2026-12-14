@@ -9,5 +9,7 @@ __pycache__/
 *.log
 *.zip
 mlruns/
+var/
 data/*
 !data/taxi_sample.csv
+!data/monitoring_trips.csv.gz
